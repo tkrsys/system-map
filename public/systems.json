@@ -1,9 +1,9 @@
 {
-  "_comment": "とくり堂の単一の出典。ここを直せば 御絵図(ezu.html) と 京町屋3D(index.html) の両方に反映される。machiya:true の先頭七件まで（いまは六件）が通りの町屋。順番＝通し番号（壱弐参…）",
+  "_comment": "とくり堂の単一の出典。ここを直せば 御絵図(ezu.html) と 京町屋3D(index.html) の両方に反映される。machiya:true の先頭七件まで（いまは四件）が通りの町屋。順番＝通し番号（壱弐参…）",
   "meta": {
-    "kaitei": "令和八年神無月五日",
-    "stamp": ["令和八", "神無月", "五日"],
-    "era": "令 和 八 年 神 無 月",
+    "kaitei": "令和八年霜月二十七日",
+    "stamp": ["令和八", "霜月", "二十七日"],
+    "era": "令 和 八 年 霜 月",
     "sokoLine": "Next.js / App Router ・ Vercel ・ Neon PostgreSQL ・ Anthropic API ・ Claude Code",
     "ishizue": [
       { "label": "Next.js", "tone": "ai" },
@@ -36,17 +36,6 @@
       "machiya": true
     },
     {
-      "id": "momocare",
-      "name": "ももケアプラン",
-      "kind": "kaigo",
-      "url": "https://tkrsys-momocare.vercel.app",
-      "desc": "ケアプラン関連の派生システム",
-      "tags": ["派生"],
-      "icon": "momo",
-      "machiya": true,
-      "haseiFrom": "careplan"
-    },
-    {
       "id": "tkrsys-laws",
       "name": "法令ガイド",
       "kind": "hou",
@@ -61,7 +50,7 @@
       "name": "教材ポータル",
       "kind": "hou",
       "url": "https://tkrsys-contents.vercel.app",
-      "desc": "解剖学・疾患別ケアガイド・こころの理解・適切なケアマネジメント手法・認定調査ガイドなど二十分野の学習サイト。ログイン不要",
+      "desc": "解剖学・疾患別ケアガイド・こころの理解・適切なケアマネジメント手法・認定調査ガイド・自主点検ナビなど二十分野の学習サイト。ログイン不要",
       "tags": ["二十分野", "教材の正本", "公開"],
       "icon": "minpo",
       "machiya": true
@@ -74,16 +63,6 @@
       "desc": "月次報告書の作成・管理と学びの教材。家庭裁判所への提出支援",
       "tags": ["家裁提出", "認証要"],
       "icon": "kouken",
-      "machiya": true
-    },
-    {
-      "id": "my-screen",
-      "name": "マイ画面",
-      "kind": "dougu",
-      "url": "https://my-screen-theta.vercel.app",
-      "desc": "時計・阪急嵐山線の次発・天気・リンク集を、スマホの一枚に",
-      "tags": ["スマホ", "個人用"],
-      "icon": "myscreen",
       "machiya": true
     }
   ]

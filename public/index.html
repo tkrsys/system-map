@@ -374,7 +374,7 @@
 <!-- 題字は掛け軸ふうの縦書きに。落款（朱印）が屋号を担う -->
 <div class="tate">
   <h1 class="t-main">京町屋を歩く</h1>
-  <div class="t-sub">六軒の灯をたずねて、渡月橋まで</div>
+  <div class="t-sub">四軒の灯をたずねて、渡月橋まで</div>
   <div class="t-toki" id="t-toki"></div>
   <div class="t-brand" aria-hidden="true">
     <span class="stamp"><i>り</i><i>と</i><i>堂</i><i>く</i></span>
@@ -495,7 +495,7 @@ if (typeof THREE === 'undefined') {
 }
 
 /* ============================================================
-   1. 通りの町屋（いまは六軒）― 中身は systems.json から（御絵図と同じ単一の出典）
+   1. 通りの町屋（いまは四軒）― 中身は systems.json から（御絵図と同じ単一の出典）
    machiya:true の先頭七件までが、並び順のまま通りに建つ
    ============================================================ */
 const KIND = {
@@ -10270,7 +10270,7 @@ if (new URLSearchParams(location.search).get('tour') !== '1'){
   idx = 3;                        // 居どころは「肆 天龍寺」
   setWalk(true);                  // ← カメラを据えてから。向きはいまの視線から起こされる
   const subEl = document.querySelector('.t-sub');
-  if (subEl) subEl.textContent = '池のほとりから、六軒の灯をたずねて';
+  if (subEl) subEl.textContent = '池のほとりから、四軒の灯をたずねて';
 } else {
   hintEl.textContent = HINT_RAIL;   // 巡りの手引き（HTML の既定は歩きの文言）
 }
