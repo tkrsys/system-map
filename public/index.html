@@ -58,6 +58,44 @@
     white-space:nowrap;
   }
   .topbar a:hover{ color:var(--akari-strong); border-color:var(--akari-strong) }
+  /* 暖簾めぐり（町屋への早道）。釦は御絵図への渡しと同じ顔、品書きはその下に下げる */
+  .topbar{ gap:10px; align-items:flex-start; z-index:13 }   /* 品書きを短冊（10）の上に出す */
+  .noren-menu{ position:relative; pointer-events:auto }
+  .noren-menu > button{
+    font:inherit; cursor:pointer;
+    color:var(--kinari);
+    font-size:12px; letter-spacing:2px;
+    border:1px solid rgba(232,185,91,0.45);
+    background:rgba(6,10,22,0.6);
+    padding:9px 13px; border-radius:2px;
+    white-space:nowrap;
+  }
+  .noren-menu > button:hover,
+  .noren-menu > button[aria-expanded="true"]{ color:var(--akari-strong); border-color:var(--akari-strong) }
+  .noren-menu > button:focus-visible{ outline:2px solid var(--akari-strong); outline-offset:2px }
+  .noren-list{
+    position:absolute; top:calc(100% + 6px); right:0;
+    margin:0; padding:6px; list-style:none;
+    min-width:230px; max-width:calc(100vw - 28px);
+    border:1px solid rgba(232,185,91,0.45);
+    background:rgba(6,10,22,0.92);
+    border-radius:2px;
+  }
+  .noren-list[hidden]{ display:none }
+  .noren-list button{
+    display:flex; align-items:baseline; gap:10px; width:100%;
+    font:inherit; cursor:pointer; text-align:left;
+    color:var(--kinari); background:transparent;
+    border:0; border-left:3px solid transparent;
+    padding:10px 10px; font-size:13px; letter-spacing:1px;
+  }
+  .noren-list button .no{ font-size:12px; opacity:0.75 }
+  .noren-list button:hover,
+  .noren-list button:focus-visible{ background:rgba(232,185,91,0.12); color:var(--akari-strong); outline:none }
+  .noren-list button.kaigo { border-left-color:var(--shu) }
+  .noren-list button.hou   { border-left-color:var(--ai-light) }
+  .noren-list button.kouken{ border-left-color:var(--moegi) }
+  .noren-list button.dougu { border-left-color:#A08CC8 }
 
   /* ===== 題字（縦書きの掛け軸＋落款） ===== */
   .tate{
@@ -334,7 +372,10 @@
   }
 
   @media (max-width:560px){
-    .topbar{ padding:12px 14px }
+    .topbar{ padding:12px 14px; gap:6px }
+    /* 狭い画面：題字に掛からないよう釦を詰め、品書きは画面の右端から下げる */
+    .topbar a, .noren-menu > button{ font-size:11px; letter-spacing:1px; padding:8px 8px }
+    .noren-list{ position:fixed; top:52px; right:14px }
     .tate{ top:12px; left:12px; gap:7px }
     .tate .t-main{ font-size:15px; letter-spacing:6px }
     .tate .t-sub{ font-size:10.5px; letter-spacing:3px; padding-top:22px }
@@ -368,6 +409,11 @@
 <div id="grain" aria-hidden="true"></div>
 
 <div class="topbar">
+  <!-- 暖簾めぐり：町屋の名を選ぶと店先へ飛ぶ早道。品書きは systems.json から組む -->
+  <div class="noren-menu" id="noren-menu">
+    <button id="btn-noren" aria-expanded="false" aria-controls="noren-list">暖簾めぐり</button>
+    <ul class="noren-list" id="noren-list" hidden></ul>
+  </div>
   <a href="./ezu.html">一覧（御絵図）へ</a>
 </div>
 
@@ -2144,6 +2190,8 @@ const FILLERS = [
   { side:-1, z:-30 }, { side: 1, z:-38 }, { side:-1, z:-46 },
   { side: 1, z:-54 }
 ];
+/* 主役が六軒に満たないぶんの区画は、端役で埋める（軒数が減っても通りに歯抜けを作らない） */
+for (let i = HOUSES.length; i < 6; i++) FILLERS.push({ side: i % 2 === 0 ? -1 : 1, z: -6 - i * 8 });
 FILLERS.forEach((f, i) => buildMachiya({
   name:'', kanji:'', hex:0x6d5636, simple:true,
   width: 3.2 + (i % 3) * 0.35,
@@ -7885,6 +7933,7 @@ function goTo(i, byUser){
   fromTgt.copy(curTgt);
   t = 0; dwellT = 0; phase = 'travel';
   hideFuda();
+  houseJump = null;              // 店先ゆきの途中で名所へ向き直ったら、行き先は名所
   if (byUser) auto = false;
 }
 /* ◀ ▶ の名所移り（2026-10-07）：いまの居どころ（idx。歩いて近づけば追随する）から前後へ飛び、
@@ -7897,8 +7946,24 @@ function goSpot(i){
   hintEl.textContent = HINT_WALK;
 }
 
+/* 暖簾めぐりの早道：町屋の店先へ飛び、着いたらそのまま歩きに戻す。
+   町屋は停留（TOUR）には入れない＝◀ ▶ の巡りは名所のまま。
+   店先の札は歩きの側（updateWalkHouse）が、立ち止まっているのを見て掲げる */
+let houseJump = null;
+function goHouse(i){
+  const h = HOUSES[i];
+  if (!h) return;
+  goTo(idx, true);               // 月・塔・舟からの合流と、出発点の控えは名所ゆきと同じ
+  houseJump = {
+    pos: new THREE.Vector3(-h.side * 1.35, 1.62, h.z + 3.2),
+    tgt: new THREE.Vector3(h.side * FACADE_X * 0.82, 1.88, h.z - 0.15)
+  };
+  spotJump = true;
+  hintEl.textContent = HINT_WALK;
+}
+
 function updateCamera(dt){
-  const s = stops[idx];
+  const s = houseJump || stops[idx];
   if (phase === 'travel'){
     t = Math.min(1, t + dt / TRAVEL_S);
     const e = smooth(t);
@@ -7929,7 +7994,8 @@ function updateCamera(dt){
         spotJump = false;
         setWalk(true);
       }
-      showFuda();
+      if (houseJump) houseJump = null;             // 店先：札は updateWalkHouse が掲げる
+      else showFuda();
     }
   } else {
     dwellT += dt;
@@ -8212,6 +8278,28 @@ function updateWalkPoi(){
   walkShownPoi = poi;
   if (poi >= 0) idx = poi;
 }
+/* 店先の札：通りを歩いて町屋の前で立ち止まると、その家の札（名・説明・暖簾をくぐる）を掲げる。
+   歩き出せば畳む（散歩中は景色が主役）。間口の前後 z-2.4〜+4.4 は隣の家（八間おき）と重ならない */
+let walkHouse = -1;
+function nearHouseIdx(){
+  const x = camera.position.x, z = camera.position.z;
+  if (Math.abs(x) > FACADE_X) return -1;           // 通りの外（路地・寺）では出さない
+  for (let i = 0; i < HOUSES.length; i++){
+    const h = HOUSES[i], dz = z - h.z;
+    if (dz > -2.4 && dz < 4.4 && x * h.side > -2.2) return i;
+  }
+  return -1;
+}
+function updateWalkHouse(){
+  // よそ（月・舟・名所ゆき）で畳まれていたら、掲げていないものとして数え直す
+  if (walkHouse >= 0 && !fuda.classList.contains('on')) walkHouse = -1;
+  const hi = WALK.moving ? -1 : nearHouseIdx();
+  if (hi === walkHouse) return;
+  const was = walkHouse;
+  walkHouse = hi;
+  if (hi >= 0) showFuda(HOUSES[hi]);
+  else if (was >= 0) hideFuda();
+}
 function updateWalk(dt){
   const K = WALK.keys;
   let vx = 0, vz = 0;
@@ -8272,6 +8360,7 @@ function updateWalk(dt){
   );
   camera.lookAt(curTgt);
   updateWalkPoi();
+  updateWalkHouse();
 }
 
 /* ============================================================
@@ -8362,8 +8451,8 @@ const elDesc = document.getElementById('f-desc');
 const elTags = document.getElementById('f-tags');
 const elEnt  = document.getElementById('f-enter');
 
-function showFuda(){
-  const h = TOUR[idx];
+function showFuda(item){
+  const h = item || TOUR[idx];   // item＝店先の町屋。無ければいまの停留（名所）
   elNo.textContent   = h.kanji;
   elName.textContent = h.name;
   elKind.textContent = h.view ? '名 所 散 策' : KIND[h.kind].label;
@@ -9305,6 +9394,31 @@ function syncSndBtn(){
 // ◀ ▶：名所を前後へ（捌の次は壱へ巡る。goTo の剰余に任せる）
 document.getElementById('btn-prev').addEventListener('click', () => goSpot(idx - 1));
 document.getElementById('btn-next').addEventListener('click', () => goSpot(idx + 1));
+/* 暖簾めぐり：品書きを systems.json の町屋から組み、選ぶと店先へ飛ぶ */
+(function(){
+  const btn = document.getElementById('btn-noren');
+  const list = document.getElementById('noren-list');
+  const open = v => { list.hidden = !v; btn.setAttribute('aria-expanded', v ? 'true' : 'false'); };
+  HOUSES.forEach((h, i) => {
+    const li = document.createElement('li');
+    const b = document.createElement('button');
+    b.className = h.kind;
+    const no = document.createElement('span');
+    no.className = 'no'; no.textContent = h.kanji;
+    const nm = document.createElement('span');
+    nm.textContent = h.name;
+    b.appendChild(no); b.appendChild(nm);
+    b.addEventListener('click', () => { open(false); goHouse(i); });
+    li.appendChild(b); list.appendChild(li);
+  });
+  btn.addEventListener('click', () => open(list.hidden));
+  document.addEventListener('pointerdown', ev => {
+    if (!list.hidden && !document.getElementById('noren-menu').contains(ev.target)) open(false);
+  });
+  document.addEventListener('keydown', ev => {
+    if (ev.key === 'Escape' && !list.hidden){ open(false); btn.focus(); }
+  });
+})();
 sndBtn.addEventListener('click', () => {
   if (!AC) buildSound();
   SND.on = !SND.on;
@@ -10527,6 +10641,7 @@ window.__machiya = {
     return { hit: i, isCurrent: i === idx, dist: +hits[0].distance.toFixed(2) };
   },
   goTo: function(i){ goTo(i, true); return idx; },
+  goHouse: function(i){ goHouse(i); return i; },
   setAuto: function(v){ auto = !!v; return auto; },
   /* そぞろ歩きの検証口：set で入切、to で歩き先、state で現況 */
   walk: {
