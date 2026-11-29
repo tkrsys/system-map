@@ -39,8 +39,8 @@
       "id": "tkrsys-laws",
       "name": "法令ガイド",
       "kind": "hou",
-      "url": "https://tkrsys-laws.vercel.app",
-      "desc": "民法・行政法・社会保険法の三法域552条を三段階解説。行政書士・社労士試験対策",
+      "url": "https://tkrsys-contents.vercel.app/laws",
+      "desc": "民法・行政法・社会保険法の三法域552条を三段階解説。行政書士・社労士試験対策（教材ポータルの中へ移設）",
       "tags": ["三法域統合", "552条", "e-Gov"],
       "icon": "gyosei",
       "machiya": true
