@@ -1,9 +1,9 @@
 {
-  "_comment": "とくり堂の単一の出典。ここを直せば 御絵図(ezu.html) と 京町屋3D(index.html) の両方に反映される。machiya:true の先頭七件まで（いまは四件）が通りの町屋。順番＝通し番号（壱弐参…）",
+  "_comment": "とくり堂の単一の出典。ここを直せば 御絵図(ezu.html) と 京町屋3D(index.html) の両方に反映される。machiya:true の先頭七件まで（いまは五件）が通りの町屋。順番＝通し番号（壱弐参…）",
   "meta": {
-    "kaitei": "令和八年霜月二十七日",
-    "stamp": ["令和八", "霜月", "二十七日"],
-    "era": "令 和 八 年 霜 月",
+    "kaitei": "令和八年師走九日",
+    "stamp": ["令和八", "師走", "九日"],
+    "era": "令 和 八 年 師 走",
     "sokoLine": "Next.js / App Router ・ Vercel ・ Neon PostgreSQL ・ Anthropic API ・ Claude Code",
     "ishizue": [
       { "label": "Next.js", "tone": "ai" },
@@ -62,6 +62,16 @@
       "url": "https://tkrsys-guardian.vercel.app",
       "desc": "月次報告書の作成・管理と学びの教材。家庭裁判所への提出支援",
       "tags": ["家裁提出", "認証要"],
+      "icon": "kouken",
+      "machiya": true
+    },
+    {
+      "id": "genesis",
+      "name": "成年後見システム（Genesis）",
+      "kind": "kouken",
+      "url": "https://tkrsys-genesis.vercel.app",
+      "desc": "成年後見人の事務を記録する。被後見人ごとの出納帳・経過記録・カレンダーと、家庭裁判所へ出す定期報告・報酬付与申立ての帳票（PDF）",
+      "tags": ["後見事務", "定期報告", "認証要"],
       "icon": "kouken",
       "machiya": true
     }
